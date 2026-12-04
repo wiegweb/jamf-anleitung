@@ -117,10 +117,13 @@ details[open]>summary{border-bottom:1px solid #f0f0f0}
 .js-scrolly .scrolly svg g[data-m].shown{opacity:.6;transform:none}
 .js-scrolly .scrolly svg g[data-m].now{opacity:1}
 /* Scroll-Hinweis am Startbildschirm */
-.js-scrolly .hint-down{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0 auto 18px;color:var(--primary);font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;transition:opacity .3s;pointer-events:none}
-.hint-down b{width:46px;height:46px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:24px;box-shadow:0 4px 14px rgba(163,35,35,.35);animation:bob 1.3s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
-.scrolly.started .hint-down{opacity:0}
+.js-scrolly .hint-down{display:flex;flex-direction:column;align-items:center;gap:4px;margin:14px auto 4px;color:var(--primary);font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;transition:opacity .3s;pointer-events:none}
+.hint-down b{width:68px;height:68px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:32px;box-shadow:0 6px 20px rgba(163,35,35,.4);animation:beat 1.5s ease-in-out infinite;position:relative}
+.hint-down b:after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--primary);animation:ring 1.5s ease-out infinite}
+.hint-down span{font-size:.85rem}
+@keyframes beat{0%,40%,100%{transform:scale(1)}12%{transform:scale(1.14)}26%{transform:scale(1.06)}}
+@keyframes ring{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(1.7);opacity:0}}
+.hint-down.gone{opacity:0}
 dialog .m{opacity:1!important;transform:translate(-50%,-50%)!important}
 
 /* Kontroll-Abschnitt hellrot */
@@ -311,7 +314,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const h=blk.querySelector(':scope>h3');if(h)stage.append(h);
   stage.append(...media,list);
   list.classList.remove('legend-ab');list.classList.add('steps');list.removeAttribute('style');
-  if(blk.id==='kurs'){const d=document.createElement('div');d.className='hint-down';d.innerHTML='<span>Scrollen</span><b aria-hidden="true">↓</b>';stage.prepend(d)}
+  if(blk.id==='kurs'){const d=document.createElement('div');d.className='hint-down';d.innerHTML='<span>Scrollen</span><b aria-hidden="true">↓</b>';blk.before(d);blk.hint=d}
   const s={blk,track,stage,keys,items,i:-2};
   items.forEach((el,j)=>el.addEventListener('click',()=>jump(s,j)));
   blk.querySelectorAll('.m,.sm').forEach(m=>m.addEventListener('click',e=>{e.stopPropagation();const j=keys.indexOf(m.dataset.k||m.textContent);if(j>-1)jump(s,j)}));
@@ -322,7 +325,7 @@ const STEP=()=>innerHeight*.2;
 function geo(s){const r=s.track.getBoundingClientRect(),top=parseFloat(getComputedStyle(s.stage).top)||0;return{r,top}}
 function jump(s,j){const {r,top}=geo(s);scrollTo({top:scrollY+r.top-top+(j+.7)*STEP(),behavior:'smooth'})}
 function setStep(s,i){
- s.i=i;s.blk.classList.toggle('started',i>=0);
+ s.i=i;s.blk.classList.toggle('started',i>=0);if(s.blk.hint)s.blk.hint.classList.toggle('gone',i>=0);
  const els=[...s.blk.querySelectorAll('.m,[data-k],svg [data-m]'),...s.items];
  for(const el of els){const j=s.keys.indexOf(el.dataset.k||el.dataset.m||el.textContent);el.classList.toggle('shown',j>-1&&j<=i);el.classList.toggle('now',j===i)}
 }
